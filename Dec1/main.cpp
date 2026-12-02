@@ -2,11 +2,9 @@
 #include <iostream>
 #include <map>
 
-// Identify the three most commonly occurring numbers in a list
+// Identify the three least commonly occurring numbers in a list
 // Multiply them together
-
 int main() {
-
     // Naive approach. Read all the numbers into a map and store a count
     // Then iterate over the map to pick out the most frequent
     // three
@@ -16,42 +14,41 @@ int main() {
     // with a frequency count
     std::ifstream data("/Users/dave/Projects/AdventOfCode/Dec1/number_list.txt");
     int newValue;
-    int maxValue = 0;
+    int numValues= 0;
     while (data >> newValue) {
         auto count = frequencyCount.contains(newValue) ? frequencyCount[newValue] + 1: 1;
         frequencyCount[newValue] = count;
+        numValues++;
     }
 
-    // Extract top three
+    // Extract bottom three
     int values[3]{0,0,0};
-    int frequencies[3]{0,0,0};
-    int lowestIndex = 0;
-    int lowestValue = 0;
+    int highestIndex = 0;
+    // Sentinel value that is impossible
+    int highestValue = numValues+1;
+    int frequencies[3]{highestValue, highestValue, highestValue};
 
     for ( auto [value, count] : frequencyCount) {
         // Not a top three contender
-        if ( count < lowestValue ) continue;
+        if ( count > highestValue ) continue;
 
-        // Its in the top three so replace the current lowest index
-        frequencies[lowestIndex] = count;
-        values[lowestIndex] = value;
+        // It's in the top three so replace the current highest index
+        frequencies[highestIndex] = count;
+        values[highestIndex] = value;
 
-
-        // Now update the lowest index and value
-        lowestValue = count;
-        auto checkIndex = (lowestIndex+1)%3;
-        if ( frequencies[checkIndex] < lowestValue) {
-            lowestValue = frequencies[checkIndex];
-            lowestIndex = checkIndex;
+        // Now update the highest index and value
+        highestValue = count;
+        auto checkIndex = (highestIndex+1)%3;
+        if ( frequencies[checkIndex] > highestValue) {
+            highestValue = frequencies[checkIndex];
+            highestIndex = checkIndex;
         }
         checkIndex = (checkIndex+1)%3;
-        if ( frequencies[checkIndex] < lowestValue) {
-            lowestValue = frequencies[checkIndex];
-            lowestIndex = checkIndex;
+        if ( frequencies[checkIndex] > highestValue) {
+            highestValue = frequencies[checkIndex];
+            highestIndex = checkIndex;
         }
     }
-
-
 
     std::cout << "Three numbers are "<<values[0]<<" ("<<frequencies[0] <<"), "
     <<values[1]<<" ("<<frequencies[1] <<"), "
