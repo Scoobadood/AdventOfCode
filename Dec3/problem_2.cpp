@@ -28,7 +28,7 @@
 //           hash_coords.contains( (x1,y1) + (-B,A)
 //              num_squares++
 //
-// The problem here is that we can count squares more than once. To avoid this
+// The problem here is that we can count squares more than once.
 // We can mitigate this by storing a set of points that we have already exhaustively analysed
 // this way, if that point turns up again in a putative square we can abandon it.
 
