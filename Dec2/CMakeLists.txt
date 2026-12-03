@@ -1,6 +1,3 @@
-cmake_minimum_required(VERSION 4.4)
-project(Dec2)
+add_executable(Dec2_p1 problem_1.cpp)
 
-set(CMAKE_CXX_STANDARD 20)
-
-add_executable(Dec2 main.cpp)
+add_executable(Dec2_p2 problem_2.cpp)
