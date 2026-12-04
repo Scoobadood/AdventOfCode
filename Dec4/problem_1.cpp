@@ -1,0 +1,128 @@
+#include <cstdlib>
+#include <iostream>
+#include <string>
+
+#include "loader.hpp"
+
+// We provide an input sequence
+// The sequence is repeated N times (and truncated at some length we specify)
+// We want the longest sequence we can have that cause an ouptut string
+// to match the required input.
+// The longest possible string is where we must specify every single colour
+// for the length of the barcode.
+// The shortest is 1 (if all characters could be the same.
+// We cannot have less instructions than the number of distinct colours
+
+// An approach
+// Given a barcode length bl
+// With N distinct characters
+// try_length = N
+// while( tryLength < bl)
+//   char[try_length] test = {...}
+//   For each known character in the barcode
+//     let p = pos(char)
+//     then if( test[p % try_length] != char and != ? )
+//        failed, break
+//    try_length ++;
+
+
+enum {
+    red = 1 << 0,
+    orange = 1 << 1,
+    yellow = 1 << 2,
+    green = 1 << 3,
+    blue = 1 << 4,
+    violet = 1 << 5,
+};
+
+static uint32_t count_distinct_chars(const std::string &barcode) {
+    uint32_t distinct = 0;
+    uint8_t seen = 0;
+    for (char c: barcode) {
+        switch (c) {
+            case 'r': if ((seen & red) == 0) {
+                    distinct++;
+                    seen |= red;
+                }
+                break;
+            case 'o': if ((seen & orange) == 0) {
+                    distinct++;
+                    seen |= orange;
+                }
+                break;
+            case 'y': if ((seen & yellow) == 0) {
+                    distinct++;
+                    seen |= yellow;
+                }
+                break;
+            case 'g': if ((seen & green) == 0) {
+                    distinct++;
+                    seen |= green;
+                }
+                break;
+            case 'b': if ((seen & blue) == 0) {
+                    distinct++;
+                    seen |= blue;
+                }
+                break;
+            case 'v': if ((seen & violet) == 0) {
+                    distinct++;
+                    seen |= violet;
+                }
+                break;
+            default: break;
+        }
+    }
+    return distinct;
+}
+
+static bool has_solution(const std::string &barcode, uint32_t try_length, std::string &solution) {
+    solution = std::string(try_length, '?');
+    for (int i = 0; i < barcode.length(); ++i) {
+        if (barcode[i] == '?') continue;
+        auto solution_idx = i % try_length;
+        if (solution[solution_idx] != '?' && solution[solution_idx] != barcode[i]) {
+            return false;
+        }
+        solution[solution_idx] = barcode[i];
+    }
+    return true;
+}
+
+uint32_t instructions_for_barcode(const std::string &barcode) {
+    const auto barcode_length = barcode.length();
+    const auto distinct_chars = count_distinct_chars(barcode);
+    if (distinct_chars == 0 || distinct_chars == 1) {
+        // Any repeating character will do.
+        std::cout << "A solution with 1 instructions is possible\n";
+        return 1;
+    }
+
+    // It's feasible that with 2 chars, we could have a 2 length solution
+    // so start exploring the space there.
+    auto try_length = distinct_chars;
+    while (try_length < barcode_length) {
+        std::string solution;
+        if (has_solution(barcode, try_length, solution)) {
+            std::cout << "A solution is " << solution << " with " << try_length << " instructions\n";
+            return try_length;
+        }
+        try_length++;
+    }
+    return barcode_length;
+}
+
+int main(int argc, const char * argv[]) {
+    std::vector<std::string> barcodes;
+    load_input(argv[1], barcodes);
+
+    uint32_t total_instructions = 0;
+
+    for ( const auto& bc : barcodes) {
+        total_instructions += instructions_for_barcode(bc);
+    }
+
+    std::cerr << "Total instructions required : " << total_instructions << "\n";
+
+    return EXIT_SUCCESS;
+}

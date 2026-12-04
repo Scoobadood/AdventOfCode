@@ -1,8 +1,18 @@
 #include <cassert>
+#include <fstream>
 #include <iostream>
 
-int main() {
-    const std::string input = "roygbvroygbvroygbv";
+int main(int argc, const char *argv[1]) {
+    if (argc == 1) {
+        std::cerr << "Forgot the data?";
+        return EXIT_FAILURE;
+    }
+
+    // Read the file into a map
+    // with a frequency count
+    std::ifstream data(argv[1]);
+    std::string input;
+    data >> input;
 
     // We *could* sort te string and run the old algorithm BUT we can also
     // just count the number of entries and compute from that
@@ -36,7 +46,7 @@ int main() {
     // However if some entries are missing then we don't get the full 5 points and
     // need to deduct points.
     // First bump R to account for the implied R that we start onb.
-    cmd_count[0] ++;
+    cmd_count[0]++;
     // There's likely a nice closed form for this but ...
     for (auto curr_idx = 5; curr_idx > 0; curr_idx--) {
         // If there are none of this colour/cmd, move along
@@ -51,7 +61,7 @@ int main() {
         while (path_delta > 0) {
             // If there are incidences of cmds with the preferred index,
             // quit here and use this path_delta
-            if ( cmd_count[preferred_prev_index] > 0) {
+            if (cmd_count[preferred_prev_index] > 0) {
                 break;
             }
             // Check the next instance (wrap around)

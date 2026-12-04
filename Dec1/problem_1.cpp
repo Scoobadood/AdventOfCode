@@ -5,7 +5,11 @@
 // Identify the three most commonly occurring numbers in a list
 // Multiply them together
 
-int main() {
+int main(int argc, const char * argv[1]) {
+    if ( argc == 1 ) {
+        std::cerr << "Forgot the data?";
+        return EXIT_FAILURE;
+    }
 
     // Naive approach. Read all the numbers into a map and store a count
     // Then iterate over the map to pick out the most frequent
@@ -14,7 +18,7 @@ int main() {
 
     // Read the file into a map
     // with a frequency count
-    std::ifstream data("/Users/dave/Projects/AdventOfCode/Dec1/number_list.txt");
+    std::ifstream data(argv[1]);
     int newValue;
     int maxValue = 0;
     while (data >> newValue) {
