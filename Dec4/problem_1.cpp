@@ -76,7 +76,7 @@ static uint32_t count_distinct_chars(const std::string &barcode) {
 
 static bool has_solution(const std::string &barcode, uint32_t try_length, std::string &solution) {
     solution = std::string(try_length, '?');
-    for (int i = 0; i < barcode.length(); ++i) {
+    for (auto i = 0; i < barcode.length(); ++i) {
         if (barcode[i] == '?') continue;
         auto solution_idx = i % try_length;
         if (solution[solution_idx] != '?' && solution[solution_idx] != barcode[i]) {
@@ -111,6 +111,11 @@ uint32_t instructions_for_barcode(const std::string &barcode) {
 }
 
 int main(int argc, const char * argv[]) {
+    if ( argc == 1 ) {
+        std::cerr << "Forgot the data?";
+        return EXIT_FAILURE;
+    }
+
     std::vector<std::string> barcodes;
     load_input(argv[1], barcodes);
 

@@ -2,6 +2,7 @@
 #include <iosfwd>
 #include <iostream>
 #include <vector>
+#include "loader.hpp"
 
 bool load_input(const std::filesystem::path &file_path,
                        std::vector<std::string> &items) {
