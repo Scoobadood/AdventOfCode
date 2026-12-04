@@ -4,24 +4,22 @@
 
 #include "loader.hpp"
 
-// We provide an input sequence
-// The sequence is repeated N times (and truncated at some length we specify)
-// We want the longest sequence we can have that cause an ouptut string
-// to match the required input.
-// The longest possible string is where we must specify every single colour
-// for the length of the barcode.
-// The shortest is 1 (if all characters could be the same.
-// We cannot have less instructions than the number of distinct colours
+// The problem is to find the shortest string of chars from roygbv that
+// when repeated matches another string, barcode, up to the length of that string
+// and given wildcards in barcode that match anything.
+// There is guaranteed to be a solution of length len(barcode).
+// The shortest *possible* solution has length equal to the number of distinct colours in barcode
+// In the special case that barcode is entirely wildcards, the solution is any single character string.
 
-// An approach
+// An approach:
 // Given a barcode length bl
-// With N distinct characters
-// try_length = N
+// With nd distinct characters
+// try_length = nd
 // while( tryLength < bl)
-//   char[try_length] test = {...}
-//   For each known character in the barcode
-//     let p = pos(char)
-//     then if( test[p % try_length] != char and != ? )
+//   possible_solution = string(try_length, '?')
+//   For each non-wildcard character in the barcode, c
+//     let p = position_in_barcode(c)
+//     then if( possible_solution[p % try_length] != c and possible_solution[p%try_length] != ? )
 //        failed, break
 //    try_length ++;
 
