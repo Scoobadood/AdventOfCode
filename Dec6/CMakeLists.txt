@@ -1,6 +1,7 @@
 add_executable(Dec6_p1
         problem_1.cpp
         loader.cpp
+        finders.cpp
 )
 
 
