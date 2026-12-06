@@ -1,27 +1,4 @@
-// Given a set of operators and a starting value
-// Compute the set of all numbers that can be produced as output
-// by applying any permutation of three (not distinct) buttons
-//
-// Feels like storing the answers in a set<int> is a good way of
-// preserving uniqueness without storing all intermediate results
-//
-// We can parse the file into a set of operators then select every
-// possible combination of buttons. This is the brute force method
-// Sanity Check:
-// Given 10 buttons and at most three pushes, we can produce
-// 1000 sequences of 3 operations (10x10x10) plus
-// 100 sequences of 2 operations plus
-// 10 sequences of 1 operation
-// not unreasonable to compute exhaustively
-// We could reduce the search space by
-// * not evaluating identiy operations
-// * storing intermediate work products so that if two
-// sequences of 2 operations produce the same out put then we know
-// that appending any of the 10 buttons produces the same output
-// ie if AB = PQ then ABx = PQx and we need not evaluate the numbers
 
-
-// This is a brute force solution
 
 #include <iostream>
 #include <unordered_set>
