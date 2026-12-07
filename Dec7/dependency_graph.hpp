@@ -94,12 +94,9 @@ class DependencyGraph {
 public:
     void AddNode(std::unique_ptr<Node> n);
 
-    Coord GetValueOf(const std::string &symbol);
+    std::optional<Coord> GetValueOf(const std::string &symbol);
 
 private:
     // Node by symbol
-    std::unordered_map<std::string, std::unique_ptr<Node> > _nodes_by_symbol;
-
-    // Symbol -> Dependencies
-    std::unordered_map<std::string, std::vector<std::string> > _dependencies;
+    std::unordered_map<std::string, std::vector<std::unique_ptr<Node> > > _nodes_by_symbol;
 };
