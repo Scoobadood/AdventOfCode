@@ -1,0 +1,3 @@
+Feels like we're building a dependency graph here and then evaluating
+
+Need a parser for the file format, REGEX probably does the trick

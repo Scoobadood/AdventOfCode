@@ -221,7 +221,6 @@ int main(int argc, const char *argv[]) {
 
     bool h, v, d;
     transform_solver(constraints, given, h, v, d);
-    // ID 7 would end up at coordinates 12,22.
 
     if (d) grid.flipDiagonally();
     if (v) grid.flipVertically();
