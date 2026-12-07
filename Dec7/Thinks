@@ -1,3 +1,16 @@
 Feels like we're building a dependency graph here and then evaluating
 
 Need a parser for the file format, REGEX probably does the trick
+
+Now we build the graph by deciding for each statement what symbols it depends on
+* they may not yet exist
+
+* But we get a node and it has deps which we need to remember
+Node( symbol, dependencies, evaluate(&values) )
+
+Then we can make a vector of all Nodes and sort
+
+std::map<symbol, location>
+
+Then evaluate (values)
+

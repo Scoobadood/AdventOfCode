@@ -5,7 +5,7 @@
 #include <regex>
 
 
-const std::string kSymbol = R"(([A-Z]|SHOVEL))";
+const std::string kSymbol = R"(([A-Z]+))";
 const std::string kNumber = R"(\d+)";
 const std::string kAbsCoordinate = "(" + kNumber + "),(" + kNumber + ")";
 const std::string kPlusMinus = R"([\+-])";
@@ -13,50 +13,74 @@ const std::string kOffset = "(" + kPlusMinus + kNumber + ")";
 const std::string kRelCoordinate = kOffset + "," + kOffset;
 
 
-bool
+std::unique_ptr<Node>
 Parser::TryParseAbsPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is at " + kAbsCoordinate + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
+#if PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched abs position statement.\n";
         std::cout << "  Symbol(" << matches[1] << ") is at x(" << matches[2] << "), y(" << matches[3] << ")\n";
-        return true;
+#endif
+        Coord c{
+            std::stoi(matches[2]),
+            std::stoi(matches[3])
+        };
+        return std::make_unique<AbsoluteNode>(matches[1], c);
     }
-    return false;
+    return nullptr;
 }
 
-bool
+std::unique_ptr<Node>
 Parser::TryParseOffsetPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is " + kRelCoordinate + " from " + kSymbol + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
+#if PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched offset position statement.\n";
         std::cout << "  Symbol(" << matches[1] << ") is at xoffset(" << matches[2] << "), yoffset(" << matches[3] <<
                 ") from symbol(" << matches[4] << ")\n";
-        return true;
+#endif
+        Coord offset{
+            std::stoi(matches[2]),
+            std::stoi(matches[3])
+        };
+
+        return std::make_unique<RelativeNode>(matches[1], matches[4], offset);
     }
-    return false;
+    return nullptr;
 }
 
-bool
+std::unique_ptr<Node>
 Parser::TryParseBetweenPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is between " + kSymbol + " and " + kSymbol + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
+#if PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched between position statement.\n";
-        std::cout << "  Symbol(" << matches[1] << ") is between symbol(" << matches[2] << ") and symbol(" << matches[3] << ")\n";
-        return true;
+        std::cout << "  Symbol(" << matches[1] << ") is between symbol(" << matches[2] << ") and symbol(" << matches[3]
+                << ")\n";
+#endif
+        return std::make_unique<BetweenNode>(matches[1], matches[2], matches[3]);
     }
-    return false;
+    return nullptr;
 }
 
-bool
+std::unique_ptr<Node>
 Parser::TryParseStatement(const std::string &line) {
-    if (TryParseAbsPositionStatement(line)) { return true; }
-    if (TryParseOffsetPositionStatement(line)) { return true; }
-    if (TryParseBetweenPositionStatement(line)) { return true; }
+    std::unique_ptr<Node> n;
+
+    n = TryParseAbsPositionStatement(line);
+    if (n) return n;
+
+    n = TryParseOffsetPositionStatement(line);
+    if (n) return n;
+
+    n = TryParseBetweenPositionStatement(line);
+    if (n) return n;
+
     std::cerr << "'" << line << "' did not match an expression.\n";
-    return false;
+    return nullptr;
 }
 
 /*
@@ -74,9 +98,14 @@ DependencyGraph
 Parser::Parse(const std::filesystem::path &path) {
     std::ifstream in{path};
     std::string line;
-    while (std::getline(in, line)) {
-        TryParseStatement(line);
-    }
 
-    return {};
+    DependencyGraph g;
+
+    while (std::getline(in, line)) {
+        auto n = TryParseStatement(line);
+        if (n) {
+            g.AddNode(std::move(n));
+        }
+    }
+    return g;
 }

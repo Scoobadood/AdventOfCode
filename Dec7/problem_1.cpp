@@ -10,5 +10,9 @@ int main(int argc, const char *argv[]) {
     }
 
     auto graph = Parser::Parse(argv[1]);
+
+    auto location = graph.GetValueOf("SHOVEL");
+    std::cout << location.x << ", " << location.y << "\n";
+
     return EXIT_SUCCESS;
 }
