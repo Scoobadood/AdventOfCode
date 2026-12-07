@@ -81,11 +81,13 @@ void transform_solver(const std::array<Vec2i, 3> &constraint_triangle,
     // Compute Source_inv
     // Source_inv = 1/det | s2.y -s2.x|
     //                    |-s1.y  s1.x|
-    // We only care about signs of things so we can ignore the determinant
     auto m00 = target_edge1.x * source_edge2.y - target_edge2.x * source_edge1.y;
     auto m10 = -target_edge1.x * source_edge2.x + target_edge2.x * source_edge1.x;
     auto m01 = target_edge1.y * source_edge2.y - target_edge2.y * source_edge1.y;
     auto m11 = -target_edge1.y * source_edge2.x + target_edge2.y * source_edge1.x;
+    // We care about the sig of the det but not its value.
+    int det = source_edge1.x * source_edge2.y - source_edge2.x * source_edge1.y;
+    if (det < 0) { m00 = -m00; m01 = -m01; m10 = -m10; m11 = -m11; }
 
     // A horizontal flip maps X to -X, a vertical flip maps Y to -Y and a diagonal flip swaps X and Y so we have
     // H = | -1 0 |    V = | 1  0 |    D = | 0 1 |
@@ -206,11 +208,10 @@ int main(int argc, const char *argv[]) {
     // The light with ID 1 goes at coordinates 47,30.
     // The light with ID 2 goes at coordinates 29,59.
     // The light with ID 3 goes at coordinates 56,35.
-
     const std::array<Vec2i, 3> constraints{
-        Vec2i{11, 20},
-        Vec2i{10, 22},
-        Vec2i{12, 20}
+        Vec2i{47, 30},
+        Vec2i{29, 59},
+        Vec2i{56,35}
     };
 
     const std::array<Vec2i, 3> given{
@@ -238,8 +239,8 @@ int main(int argc, const char *argv[]) {
     assert(my_point.x == constraints[2].x && my_point.y == constraints[2].y);
 
 
-    auto p7 = grid.coordinateOf(7) + transform;
-    std::cout << p7.x << ", " << p7.y << "\n";
+    auto desired_point = grid.coordinateOf(2026) + transform;
+    std::cout << desired_point.x << ", " << desired_point.y << "\n";
 
     return EXIT_SUCCESS;
 }
