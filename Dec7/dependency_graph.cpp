@@ -21,31 +21,38 @@ DependencyGraph::GetValueOf(const std::string &symbol) {
                     return it->second;
                 }
 
+                // There may be multiple candidates for rules for this node.
+                // We expect at most one to be successful so we evaluate
+                // them until we find that one.
                 const auto candidates = _nodes_by_symbol.find(sym);
                 if (candidates == _nodes_by_symbol.end()) {
-                    // no definition: dead end
+                    // Request for a node that doesn't exist
                     return std::nullopt;
                 }
 
                 if (!in_progress.insert(sym).second) {
-                    // cycle on this path: dead end
+                    // There's a cycle on this path, fail.
                     return std::nullopt;
                 }
 
                 std::optional<Coord> value;
                 for (const auto &candidate: candidates->second) {
-                    // all_of stops at the first dependency that fails; true for an empty list
+                    // Try to resolve all dependencies
+                    // all_of will stop at the first dependency that fails
+                    // Empty dep lists will succeed
                     const bool all_resolved = std::ranges::all_of(
                         candidate->Dependencies(),
                         [&](const std::string &dep) { return visit(dep).has_value(); }
                     );
 
+                    // All deps resolved so compute my value and finish
                     if (all_resolved) {
                         value = candidate->ComputeLocation(results);
                         results.emplace(sym, *value);
                         break;
                     }
                 }
+                // if all candidates failed, value is nullopt
                 in_progress.erase(sym);
                 return value;
             };
