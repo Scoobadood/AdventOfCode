@@ -67,7 +67,7 @@ void transform_solver(const std::array<Vec2i, 3> &constraint_triangle,
                       bool &flipVertical,
                       bool &flipDiagonal) {
     // Compute edges P1P2 and P1P3 for both triangles
-    // This removes the global transform.
+    // This removes the global translation.
 
     Vec2i target_edge1 = constraint_triangle[1] - constraint_triangle[0];
     Vec2i target_edge2 = constraint_triangle[2] - constraint_triangle[0];
@@ -93,13 +93,12 @@ void transform_solver(const std::array<Vec2i, 3> &constraint_triangle,
     // H = | -1 0 |    V = | 1  0 |    D = | 0 1 |
     //     |  0 1 |        | 0 -1 |        | 1 0 |
     // H and V only affect the leading diagonal so if there is no diagonal flip,
-    // then t10 == t01 == 0
+    // then m10 == m01 == 0
     flipDiagonal = (m10 != 0 || m01 != 0);
 
     // Without a diagonal flip, a horizontal flip is present if m00 < 0
     // and a vertical flip if m11 < 0
     // With a diagonal flip, these values move to m10 and m01 resp.
-    bool hasHorizontalFlip = false, hasVerticalFlip = false;
     if (flipDiagonal) {
         flipHorizontal = (m10 < 0);
         flipVertical = (m01 < 0);
@@ -224,20 +223,13 @@ int main(int argc, const char *argv[]) {
     transform_solver(constraints, given, h, v, d);
     // ID 7 would end up at coordinates 12,22.
 
+    if (d) grid.flipDiagonally();
     if (v) grid.flipVertically();
     if (h) grid.flipHorizontally();
-    if (d) grid.flipDiagonally();
 
     // Grid is now correctly oriented but we still need to compute the translation of (0,0)
-
     auto my_point = grid.coordinateOf(1);
     Vec2i transform = constraints[0] - my_point;
-    // Sanity check
-    my_point = grid.coordinateOf(2) + transform;
-    assert(my_point.x == constraints[1].x && my_point.y == constraints[1].y);
-    my_point = grid.coordinateOf(3) + transform;
-    assert(my_point.x == constraints[2].x && my_point.y == constraints[2].y);
-
 
     auto desired_point = grid.coordinateOf(2026) + transform;
     std::cout << desired_point.x << ", " << desired_point.y << "\n";

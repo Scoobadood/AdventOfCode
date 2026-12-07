@@ -51,7 +51,7 @@ public:
         }
         // And positions
         for (auto &coord: _positions | std::views::values) {
-            coord.x = _sz - coord.x;
+            coord.x = _sz - coord.x - 1;
         }
     }
 
@@ -67,13 +67,13 @@ public:
         }
         // And positions
         for (auto &coord: _positions | std::views::values) {
-            coord.y = _sz - coord.y;
+            coord.y = _sz - coord.y - 1;
         }
     }
 
     void flipDiagonally() {
-        for (auto col = 0; col < _sz; ++col) {
-            for (auto row = 0; row < _sz / 2; ++row) {
+        for (auto row = 0; row < _sz; ++row) {
+            for (auto col = row + 1; col < _sz; ++col) {
                 auto idx1 = index(col, row);
                 auto idx2 = index(row, col);
                 auto t = _data.at(idx1);
