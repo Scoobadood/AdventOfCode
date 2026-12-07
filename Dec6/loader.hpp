@@ -1,7 +1,6 @@
 #pragma once
 
 #include <filesystem>
-#include <map>
-#include <vector>
+#include "connection_map.hpp"
 
-std::map<int, std::vector<int> > load_connections(const std::filesystem::path &path);
+ConnectionMap load_connections(const std::filesystem::path &path);

@@ -4,7 +4,6 @@
 #include <map>
 
 #include "loader.hpp"
-#include "finders.hpp"
 
 // First we build a map of all node connections
 // Now, IFF the grid is square, then the central node is on a diagonal from one corner to another.
@@ -43,16 +42,16 @@ int main(int argc, const char *argv[]) {
 
     // Find a corner as the first part of the diagonal
     std::pair<int, int> neighbours;
-    int diag_node_idx = find_a_corner(conns, neighbours);
+
+    int diag_node_idx = conns.FindACornerWithNeighbours( neighbours);
     diagonal.push_back(diag_node_idx);
 
     // Now repeatedly step along the diagonal
     while (true) {
-        diag_node_idx =
-                find_diagonal_element_from_neighbours(diag_node_idx, neighbours.first, neighbours.second, conns);
+        diag_node_idx = conns.FindFourthCorner(diag_node_idx, neighbours.first, neighbours.second);
         diagonal.push_back(diag_node_idx);
 
-        auto maybe_neighbours = find_neighbours_of_diagonal(neighbours.first, neighbours.second, diag_node_idx, conns);
+        auto maybe_neighbours = conns.FindConnectionsExcludingAB(neighbours.first, neighbours.second, diag_node_idx);
         // If no neighbours, we reached an opposite corner
         if (!maybe_neighbours.has_value()) {
             break;

@@ -1,8 +1,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <iostream>
-#include "finders.hpp"
-#include "Grid.hpp"
+#include "grid.hpp"
 #include "loader.hpp"
 
 // So from part 1 we know how to find a diagonal of the grid
@@ -122,16 +121,16 @@ int main(int argc, const char *argv[]) {
 
     // Find a corner as the first part of the diagonal
     std::pair<int, int> neighbours;
-    int diag_node_idx = find_a_corner(conns, neighbours);
+    int diag_node_idx = conns.FindACornerWithNeighbours(neighbours);
     diagonal.push_back(diag_node_idx);
 
     // Now repeatedly step along the diagonal
     while (true) {
-        diag_node_idx =
-                find_diagonal_element_from_neighbours(diag_node_idx, neighbours.first, neighbours.second, conns);
+        diag_node_idx = conns.FindFourthCorner(diag_node_idx, neighbours.first, neighbours.second);
         diagonal.push_back(diag_node_idx);
 
-        auto maybe_neighbours = find_neighbours_of_diagonal(neighbours.first, neighbours.second, diag_node_idx, conns);
+        auto maybe_neighbours = conns.FindConnectionsExcludingAB(neighbours.first, neighbours.second, diag_node_idx);
+
         // If no neighbours, we reached an opposite corner
         if (!maybe_neighbours.has_value()) {
             break;
@@ -151,7 +150,7 @@ int main(int argc, const char *argv[]) {
 
 
     // Populate neighbours of top left corner arbitrarily
-    const auto &corner_neighbours = conns.at(diagonal[0]);
+    const auto &corner_neighbours = conns.NeighboursOf(diagonal[0]);
     grid.set(1, 0, corner_neighbours[0]);
     grid.set(0, 1, corner_neighbours[1]);
 
@@ -160,7 +159,7 @@ int main(int argc, const char *argv[]) {
         auto src = grid.at(col - 1, 0);
         auto x1 = grid.at(col - 2, 0);
         auto x2 = grid.at(col - 1, 1);
-        auto v = find_neighbour_with_exclusions(src, x1, x2, conns);
+        auto v = conns.FindNeighbourWithTwoExclusions(src, x1, x2);
         grid.set(col, 0, v);
 
         for (size_t row = 1; row < col - 1; ++row) {
@@ -168,14 +167,14 @@ int main(int argc, const char *argv[]) {
             x1 = grid.at(col - 2, row);
             x2 = grid.at(col - 1, row - 1);
             auto x3 = grid.at(col - 1, row + 1);
-            v = find_neighbour_with_exclusions(src, x1, x2, x3, conns);
+            v = conns.FindNeighbourWithThreeExclusions(src, x1, x2, x3);
             grid.set(col, row, v);
         }
 
         auto above = grid.at(col, col - 2);
         auto left = grid.at(col - 1, col - 1);
         auto below = grid.at(col, col);
-        v = find_common_neighbour_of(above, left, below, conns);
+        v = conns.FindCommonNeighbourOf(above, left, below);
         grid.set(col, col - 1, v);
     }
 
@@ -184,7 +183,7 @@ int main(int argc, const char *argv[]) {
         auto src = grid.at(0, row - 1);
         auto x1 = grid.at(0, row - 2);
         auto x2 = grid.at(1, row - 1);
-        auto v = find_neighbour_with_exclusions(src, x1, x2, conns);
+        auto v = conns.FindNeighbourWithTwoExclusions(src, x1, x2);
         grid.set(0, row, v);
 
         for (size_t col = 1; col < row - 1; ++col) {
@@ -192,7 +191,7 @@ int main(int argc, const char *argv[]) {
             x1 = grid.at(col, row - 2);
             x2 = grid.at(col - 1, row - 1);
             auto x3 = grid.at(col + 1, row - 1);
-            v = find_neighbour_with_exclusions(src, x1, x2, x3, conns);
+            v = conns.FindNeighbourWithThreeExclusions(src, x1, x2, x3);
             grid.set(col, row, v);
         }
 
@@ -200,7 +199,7 @@ int main(int argc, const char *argv[]) {
         auto left = grid.at(row - 2, row);
         auto right = grid.at(row, row);
         auto above = grid.at(row - 1, row - 1);
-        v = find_common_neighbour_of(above, left, right, conns);
+        v = conns.FindCommonNeighbourOf(above, left, right);
         grid.set(row - 1, row, v);
     }
 
