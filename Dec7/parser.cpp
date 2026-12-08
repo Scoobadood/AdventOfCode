@@ -50,7 +50,7 @@ Parser::TryParseOffsetPositionStatement(const std::string &line) {
         std::vector<std::unique_ptr<Node> > offset_nodes;
         offset_nodes.push_back(std::make_unique<RelativeNode>(matches[1], matches[4], offset));
         Coord inverseOffset{-offset.x, -offset.y};
-        offset_nodes.push_back(std::make_unique<RelativeNode>(matches[4], matches[1], offset));
+        offset_nodes.push_back(std::make_unique<RelativeNode>(matches[4], matches[1], inverseOffset));
         return offset_nodes;
     }
 
