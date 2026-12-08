@@ -5,3 +5,10 @@ add_executable(Dec7_p1
 )
 
 
+add_executable(Dec7_p2
+        problem_2.cpp
+        parser.cpp
+        dependency_graph.cpp
+)
+
+

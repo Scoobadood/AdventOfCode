@@ -8,6 +8,24 @@ DependencyGraph::AddNode(std::unique_ptr<Node> n) {
     _nodes_by_symbol[n->Symbol()].push_back(std::move(n));
 }
 
+std::vector<std::string>
+DependencyGraph::AllSymbols() const {
+    auto k = std::views::keys(_nodes_by_symbol);
+    return std::vector(k.begin(), k.end());
+}
+
+
+std::vector<Node *>
+DependencyGraph::NodesForSymbol(const std::string &symbol) const {
+    std::vector<Node *> nodes;
+    if (auto iter = _nodes_by_symbol.find(symbol); iter != _nodes_by_symbol.end()) {
+        for (const auto &n: iter->second) {
+            nodes.emplace_back(n.get());
+        }
+    }
+    return nodes;
+}
+
 std::optional<Coord>
 DependencyGraph::GetValueOf(const std::string &symbol) {
     std::unordered_set<std::string> in_progress;

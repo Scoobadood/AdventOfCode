@@ -35,6 +35,8 @@ public:
         return _location;
     }
 
+    Coord Location() const { return _location; }
+
 private:
     Coord _location;
 };
@@ -55,6 +57,8 @@ public:
         }
         throw std::runtime_error(std::format("Unresolved dependency '{}' for '{}'", _dependencies[0], Symbol()));
     }
+
+    Coord Offset() const { return _offset; }
 
 private:
     Coord _offset;
@@ -117,6 +121,10 @@ public:
 class DependencyGraph {
 public:
     void AddNode(std::unique_ptr<Node> n);
+
+    std::vector<std::string> AllSymbols() const;
+
+    std::vector<Node *> NodesForSymbol(const std::string &symbol) const;
 
     std::optional<Coord> GetValueOf(const std::string &symbol);
 
