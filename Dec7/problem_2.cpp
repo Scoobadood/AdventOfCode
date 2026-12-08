@@ -7,8 +7,9 @@
 // Returns each unknown's value, or nullopt if the equations don't determine it.
 // Throws if the equations contradict each other.
 std::vector<std::optional<Coord> >
-solve(
-    std::vector<std::vector<double> > &matrix, size_t num_unknowns) {
+solve(std::vector<std::vector<double> > &matrix,
+    size_t num_unknowns) {
+    // Handling zeroish values
     const double EPS = 1e-9;
 
     const auto x_column = num_unknowns;
@@ -33,11 +34,12 @@ solve(
             continue;
         }
 
+        // Bring the pivot row up.
         std::swap(matrix[row], matrix[pivot_row]);
 
+        // pick the pivot value in the cro and divide the row through by it to make it 1.
         const double pivot_value = matrix[row][col];
         for (auto &v: matrix[row]) {
-            // Divide through by pivit value. Pivot is now 1.0
             v /= pivot_value;
         }
 
@@ -67,8 +69,8 @@ solve(
         is_pivot[c] = true;
     }
 
+    // Build outputs
     std::vector<std::optional<Coord> > result(num_unknowns);
-
     for (auto r = 0; r < pivot_cols.size(); ++r) {
         bool determined = true;
         for (auto c = 0; c < num_unknowns; ++c) {
