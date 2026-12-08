@@ -3,14 +3,34 @@ Feels like we're building a dependency graph here and then evaluating
 Need a parser for the file format, REGEX probably does the trick
 
 Now we build the graph by deciding for each statement what symbols it depends on
-* they may not yet exist
 
-* But we get a node and it has deps which we need to remember
 Node( symbol, dependencies, evaluate(&values) )
 
-Then we can make a vector of all Nodes and sort
+Then we can perform a topological sort of nodes and evaluate left to right.
 
-std::map<symbol, location>
+*Except
+They threw in a bunch nodes that lead to dead ends and wont evaluate. Which breaks the topological sort
+So lets just do a DFS eval
 
-Then evaluate (values)
+*Except >:(
+THey also have multiple possible derivations for the location of each symbol.
+Which have their own deps.
+So we cant assume that there's a unique set of deps for a node, but many possible only one of which (I HOPE!) will successfully evaluate
 
+OK Part one is done.
+
+Part two should just work. Win!
+
+*Except
+
+X is not on the left hand side of a production rule (now thinking about this as a fo4ward chaining expert system type of a thing or a grammar generator)
+Anyway, X is only on the RHS of a relative location. But thats okay because there's a symmetry there and wer already support multiple sets of
+deps for the same item so we can hjust have the [arser add multiple nodes for relatigve rules.
+
+Hmmm... X is not found
+
+Maybe we also need to add equivalent nodes fo between? Like if A is betweene X and Y then we can deduce Y from XA and X from YA
+
+
+
+So there are multiple sets of depos which we now need to handle.

@@ -11,7 +11,7 @@ int main(int argc, const char *argv[]) {
 
     auto graph = Parser::Parse(argv[1]);
 
-    auto location = graph.GetValueOf("SHOVEL");
+    auto location = graph.GetValueOf("RP");
     if (location) {
         std::cout << location->x << ", " << location->y << "\n";
     } else {

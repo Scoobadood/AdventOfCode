@@ -84,10 +84,34 @@ public:
         }
         return {(c1.x + c2.x) / 2, (c1.y + c2.y) / 2};
     }
+};
 
-private
-:
-    Coord _offset;
+
+class InARowNode : public Node {
+public:
+    InARowNode(const std::string &symbol,
+               const std::string &first_dependent_symbol,
+               const std::string &second_dependent_symbol)
+        : Node{symbol} {
+        _dependencies.emplace_back(first_dependent_symbol);
+        _dependencies.emplace_back(second_dependent_symbol);
+    }
+
+    Coord ComputeLocation(std::unordered_map<std::string, Coord> resolved) const override {
+        Coord c1, c2;
+        if (auto iter = resolved.find(_dependencies[0]); iter == resolved.end()) {
+            throw std::runtime_error(std::format("Unresolved dependency '{}' for '{}'", _dependencies[0], Symbol()));
+        } else {
+            c1 = iter->second;
+        }
+        if (auto iter = resolved.find(_dependencies[1]); iter == resolved.end()) {
+            throw std::runtime_error(std::format("Unresolved dependency '{}' for '{}'", _dependencies[1], Symbol()));
+        } else {
+            c2 = iter->second;
+        }
+        // c1, c2 and this node are in a row (equally spaced)
+        return {c1.x + (c2.x - c1.x) * 2, c1.y + (c2.y - c1.y) * 2};
+    }
 };
 
 class DependencyGraph {

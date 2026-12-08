@@ -18,7 +18,7 @@ Parser::TryParseAbsPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is at " + kAbsCoordinate + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
-#if PLEASE_EXPLAIN
+#ifdef PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched abs position statement.\n";
         std::cout << "  Symbol(" << matches[1] << ") is at x(" << matches[2] << "), y(" << matches[3] << ")\n";
 #endif
@@ -31,12 +31,12 @@ Parser::TryParseAbsPositionStatement(const std::string &line) {
     return nullptr;
 }
 
-std::unique_ptr<Node>
+std::vector<std::unique_ptr<Node> >
 Parser::TryParseOffsetPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is " + kRelCoordinate + " from " + kSymbol + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
-#if PLEASE_EXPLAIN
+#ifdef PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched offset position statement.\n";
         std::cout << "  Symbol(" << matches[1] << ") is at xoffset(" << matches[2] << "), yoffset(" << matches[3] <<
                 ") from symbol(" << matches[4] << ")\n";
@@ -46,41 +46,58 @@ Parser::TryParseOffsetPositionStatement(const std::string &line) {
             std::stoi(matches[3])
         };
 
-        return std::make_unique<RelativeNode>(matches[1], matches[4], offset);
+        // Twofer
+        std::vector<std::unique_ptr<Node> > offset_nodes;
+        offset_nodes.push_back(std::make_unique<RelativeNode>(matches[1], matches[4], offset));
+        Coord inverseOffset{-offset.x, -offset.y};
+        offset_nodes.push_back(std::make_unique<RelativeNode>(matches[4], matches[1], offset));
+        return offset_nodes;
     }
-    return nullptr;
+
+    return {};
 }
 
-std::unique_ptr<Node>
+std::vector<std::unique_ptr<Node>>
 Parser::TryParseBetweenPositionStatement(const std::string &line) {
     static const std::regex re("^" + kSymbol + " is between " + kSymbol + " and " + kSymbol + "$");
     std::smatch matches;
     if (std::regex_match(line, matches, re)) {
-#if PLEASE_EXPLAIN
+#ifdef PLEASE_EXPLAIN
         std::cout << "Line '" << line << "' matched between position statement.\n";
         std::cout << "  Symbol(" << matches[1] << ") is between symbol(" << matches[2] << ") and symbol(" << matches[3]
                 << ")\n";
 #endif
-        return std::make_unique<BetweenNode>(matches[1], matches[2], matches[3]);
+        std::vector<std::unique_ptr<Node>> nodes;
+        std::string left =matches[2];
+        std::string right =matches[3];
+        std::string middle =matches[1];
+
+        nodes.emplace_back( std::make_unique<BetweenNode>(middle, left, right));
+        nodes.emplace_back( std::make_unique<InARowNode>(left, right, middle));
+        nodes.emplace_back( std::make_unique<InARowNode>(right, left, middle));
+        return nodes;
     }
-    return nullptr;
+    return {};
 }
 
-std::unique_ptr<Node>
+std::vector<std::unique_ptr<Node> >
 Parser::TryParseStatement(const std::string &line) {
-    std::unique_ptr<Node> n;
+    std::vector<std::unique_ptr<Node> > ns;
 
-    n = TryParseAbsPositionStatement(line);
-    if (n) return n;
+    auto n = TryParseAbsPositionStatement(line);
+    if (n) {
+        ns.push_back(std::move(n));
+        return ns;
+    }
 
-    n = TryParseOffsetPositionStatement(line);
-    if (n) return n;
+    ns = TryParseBetweenPositionStatement(line);
+    if (!ns.empty()) return ns;
 
-    n = TryParseBetweenPositionStatement(line);
-    if (n) return n;
+    ns = TryParseOffsetPositionStatement(line);
+    if (!ns.empty()) return ns;
 
     std::cerr << "'" << line << "' did not match an expression.\n";
-    return nullptr;
+    return {};
 }
 
 /*
@@ -102,8 +119,8 @@ Parser::Parse(const std::filesystem::path &path) {
     DependencyGraph g;
 
     while (std::getline(in, line)) {
-        auto n = TryParseStatement(line);
-        if (n) {
+        auto nodes = TryParseStatement(line);
+        for (auto &n: nodes) {
             g.AddNode(std::move(n));
         }
     }
