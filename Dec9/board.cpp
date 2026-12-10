@@ -23,34 +23,40 @@ Board::Board(int32_t width, int32_t height)
       , _height(height) {
     _traces.resize(_width * _height, Trace::None);
     _counts[Trace::None] = _width * _height;
+    _counts[Trace::TopLeft] = _counts[Trace::TopRight]
+                              = _counts[Trace::Vertical] = _counts[Trace::Horizontal]
+                                                           = _counts[Trace::BottomLeft] = _counts[Trace::BottomRight]
+                                                                 = _counts[Trace::Obstacle] = 0;
 }
 
 bool Board::IsLeftBlocked(int32_t x, int32_t y) const {
     if (x == 0) return true;
     auto t = _traces.at(y * _width + x - 1);
-    return t == Trace::Vertical || t == Trace::TopRight || t == Trace::BottomRight || t == Trace::Obstacle;
+    return t != Trace::None && !(static_cast<uint8_t>(t) & HasRight);
 }
 
 bool Board::IsRightBlocked(int32_t x, int32_t y) const {
     if (x == _width - 1) return true;
     auto t = _traces.at(y * _width + x + 1);
-    return t == Trace::Vertical || t == Trace::TopLeft || t == Trace::BottomLeft || t == Trace::Obstacle;
+    return t != Trace::None && !(static_cast<uint8_t>(t) & HasLeft);
 }
 
 bool Board::IsUpBlocked(int32_t x, int32_t y) const {
     if (y == 0) return true;
     auto t = _traces.at((y - 1) * _width + x);
-    return t == Trace::Horizontal || t == Trace::BottomLeft || t == Trace::BottomRight || t == Trace::Obstacle;
+    return t != Trace::None && !(static_cast<uint8_t>(t) & HasDown);
 }
 
 bool Board::IsDownBlocked(int32_t x, int32_t y) const {
     if (y == _height - 1) return true;
     auto t = _traces.at((y + 1) * _width + x);
-    return t == Trace::Horizontal || t == Trace::TopLeft || t == Trace::TopRight || t == Trace::Obstacle;
+    return t != Trace::None && !(static_cast<uint8_t>(t) & HasUp);
 }
 
 bool Board::IsValidPlacement(int32_t x, int32_t y, Trace t) const {
+    // Can always place emty and obstacles
     if (t == Trace::None || t == Trace::Obstacle) return true;
+
     auto viable = GetViableTracesFor(x, y);
     return viable.contains(t);
 }
@@ -169,12 +175,8 @@ int64_t Board::Price(const CostSchedule &schedule) const {
 
             auto base = schedule.baseCost.at(t);
             auto positionFactor = 1;
-            if (x > 0) {
-                positionFactor += (x * schedule.columnCost);
-            }
-            if (y > 0) {
-                positionFactor += (y * schedule.rowCost);
-            }
+            positionFactor += (x * schedule.columnCost);
+            positionFactor += (y * schedule.rowCost);
             total += base * positionFactor;
         }
     }
@@ -215,14 +217,23 @@ bool Board::IsSingleLoop() const {
         // Take the first route available (that doesn't go backwards)
         auto t_as_uint8 = static_cast<std::underlying_type_t<Trace>>(t);
 
-        if (t_as_uint8 & HasRight && cameFromIndex != index + 1) index++;
-        else if (t_as_uint8 & HasLeft && cameFromIndex != index - 1) index--;
-        else if (t_as_uint8 & HasUp && cameFromIndex != index - _width) index -= _width;
-        else if (t_as_uint8 & HasDown && cameFromIndex != index + _width) index += _width;
-        else return false;
-        cameFromIndex = index;
+        if (t_as_uint8 & HasRight && cameFromIndex != index + 1) {
+            cameFromIndex = index;
+            index++;
+        } else if (t_as_uint8 & HasLeft && cameFromIndex != index - 1) {
+            cameFromIndex = index;
+            index--;
+        } else if (t_as_uint8 & HasUp && cameFromIndex != index - _width) {
+            cameFromIndex = index;
+            index -= _width;
+        } else if (t_as_uint8 & HasDown && cameFromIndex != index + _width) {
+            cameFromIndex = index;
+            index += _width;
+        } else return false;
     }
-    return (visited.size() == _width * _height);
+
+    auto max_visitable = _width * _height - _counts.at(Trace::Obstacle);
+    return (visited.size() == max_visitable);
 }
 
 [[nodiscard]] std::pair<int, int> Board::FirstEmptySlot() const {

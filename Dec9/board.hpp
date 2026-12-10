@@ -11,10 +11,10 @@ struct CostSchedule;
 
 class Board {
 public:
-    const static uint8_t HasLeft = 1;
-    const static uint8_t HasRight = 2;
-    const static uint8_t HasUp = 4;
-    const static uint8_t HasDown = 8;
+    static constexpr uint8_t HasLeft = 1;
+    static constexpr uint8_t HasRight = 2;
+    static constexpr uint8_t HasUp = 4;
+    static constexpr uint8_t HasDown = 8;
 
     // Bit pattern indicates edge connectors
     // if bit 7 is set its an obstacle
@@ -64,8 +64,7 @@ public:
 
     void Dump(std::ostream &out) const;
 
-private
-:
+private:
     [[nodiscard]] bool IsLeftBlocked(int32_t x, int32_t y) const;
 
     [[nodiscard]] bool IsRightBlocked(int32_t x, int32_t y) const;
@@ -87,7 +86,7 @@ private
 
     int32_t _width;
     int32_t _height;
-    // Non-Obstacle or None slots
+    // Counts of types of things.s
     std::unordered_map<Trace, int32_t> _counts;
     std::vector<Trace> _traces{};
 };
